@@ -22,7 +22,13 @@ jobs:
           unzip -q "$ZIP" -d extracted
           APP_FILE=$(find extracted -name streamlit_app.py -print -quit)
           SOURCE_DIR=$(dirname "$APP_FILE")
-          rsync -a --exclude='__pycache__/' --exclude='.pytest_cache/' --exclude='*.pyc' --exclude='*.zip' "$SOURCE_DIR/" ./
+                    rsync -a \
+            --exclude='__pycache__/' \
+            --exclude='.pytest_cache/' \
+            --exclude='*.pyc' \
+            --exclude='*.zip' \
+            --exclude='.github/workflows/' \
+            "$SOURCE_DIR"/ ./
           rm -rf extracted
           rm -f "$ZIP"
 
