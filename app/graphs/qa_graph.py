@@ -24,14 +24,23 @@ _CHECKPOINTER.setup()
 
 
 def _make_tools(session_id: str):
-    
+
     @tool(
-    "search_client_transcript",
-    description="Search the uploaded discovery transcript for relevant evidence."
-)
-def search_client_transcript(question: str) -> str:
-    """Search the project's uploaded discovery transcript."""
-        # Existing search code
+        "search_client_transcript",
+        description="Search the uploaded discovery transcript for relevant evidence."
+    )
+ def search_client_transcript(question: str) -> str:
+        """Search the project's uploaded discovery transcript."""
+
+        hits = index.search(
+            question,
+            source_type="transcript",
+            top_k=3,
+            doc_id=session_id
+        )
+
+        if not hits:
+            return "No matching evidence was found in this project's transcript."
 
         results = []
         remaining = 3600
@@ -47,7 +56,6 @@ def search_client_transcript(question: str) -> str:
                         "filename", "transcript"
                     )
                 })
-
                 remaining -= len(excerpt)
 
             if remaining <= 0:
