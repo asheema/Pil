@@ -1,0 +1,17 @@
+ProposalPilot LangGraph migration patch
+
+Upload/replace these files in the EXISTING GitHub repository, preserving folder paths:
+- requirements.txt
+- streamlit_app.py
+- app/orchestrator.py
+- app/services/qa_assistant.py
+- app/services/vector_store.py
+- app/graphs/__init__.py (new folder/file)
+- app/graphs/proposal_graph.py (new file)
+- app/graphs/qa_graph.py (new file)
+
+After committing, open Streamlit Community Cloud -> Manage app -> Reboot app.
+Ensure GROQ_API_KEY is set in Streamlit Secrets. No other API key is needed.
+The first startup will install LangGraph dependencies. Existing SQLite sessions and Chroma data are retained.
+
+Validation performed here: Python compileall passed. Runtime tests against Groq/Streamlit were not run because this environment does not have the project's dependencies or the user's Groq API key installed.
