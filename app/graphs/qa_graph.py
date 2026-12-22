@@ -20,6 +20,7 @@ from app.services.vector_store import index
 _CHECKPOINT_PATH = Path(settings.database_path).with_name(
     "proposalpilot_langgraph.sqlite"
 )
+
 _CHECKPOINT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 _CHECKPOINT_CONNECTION = sqlite3.connect(
@@ -33,12 +34,9 @@ _CHECKPOINTER.setup()
 
 def _make_tools(session_id: str):
 
-    @tool(
-        "search_client_transcript",
-        description="Search the uploaded discovery transcript for relevant evidence."
-    )
+    @tool("search_client_transcript")
     def search_client_transcript(question: str) -> str:
-        """Search the project's uploaded discovery transcript."""
+        """Search the current project's uploaded discovery transcript for evidence."""
 
         hits = index.search(
             question,
@@ -49,16 +47,15 @@ def _make_tools(session_id: str):
 
         if not hits:
             return (
-                "No matching evidence was found in this project's transcript."
+                "No matching evidence was found in this "
+                "project's uploaded transcript."
             )
 
         results = []
         remaining = 3600
 
         for hit in hits:
-            excerpt = str(hit.get("text", ""))[
-                :min(1200, remaining)
-            ]
+            excerpt = str(hit.get("text", ""))[:min(1200, remaining)]
 
             if excerpt:
                 results.append({
@@ -76,12 +73,9 @@ def _make_tools(session_id: str):
 
         return json.dumps(results, ensure_ascii=False)
 
-    @tool(
-        "get_saved_client_profile",
-        description="Retrieve the structured client profile saved for this project."
-    )
+    @tool("get_saved_client_profile")
     def get_saved_client_profile() -> str:
-        """Retrieve the saved client profile."""
+        """Retrieve the structured client profile saved for this project."""
 
         session = store.get_session(session_id)
 
@@ -112,22 +106,21 @@ def _build_graph(session_id: str):
         temperature=0.1,
     ).bind_tools(tools)
 
-    system_message = SystemMessage(content=(
-        "You are ProposalPilot's client intelligence assistant. "
-        "Answer using only the current project's uploaded discovery "
-        "transcript and saved client profile. "
-        "Use the tools to retrieve evidence before answering factual "
-        "questions. Never invent facts. If the transcript does not "
-        "specify something, say so. "
-        "Do not use knowledge from other projects."
-    ))
+    system_message = SystemMessage(
+        content=(
+            "You are ProposalPilot's client intelligence assistant. "
+            "Answer using only the current project's uploaded discovery "
+            "transcript and saved client profile. "
+            "Use the tools to retrieve evidence before answering factual "
+            "questions. Never invent facts. "
+            "If the transcript does not specify something, say so. "
+            "Do not use knowledge from other projects."
+        )
+    )
 
     def call_model(state: MessagesState):
 
-        messages = state["messages"][-6:]
-
-        if not messages or not isinstance(messages[0], SystemMessage):
-            messages = [system_message] + messages
+        messages = [system_message] + state["messages"][-6:]
 
         response = model.invoke(messages)
 
@@ -151,7 +144,9 @@ def _build_graph(session_id: str):
 
     builder.add_edge("tools", "assistant")
 
-    return builder.compile(checkpointer=_CHECKPOINTER)
+    return builder.compile(
+        checkpointer=_CHECKPOINTER
+    )
 
 
 def answer_with_graph(session_id: str, question: str) -> str:
@@ -179,10 +174,11 @@ def answer_with_graph(session_id: str, question: str) -> str:
             "configurable": {
                 "thread_id": f"proposalpilot-qa-{session_id}"
             }
-        },
+        }
     )
 
     message = result["messages"][-1]
+
     content = getattr(message, "content", "")
 
     if isinstance(content, list):
@@ -192,7 +188,6 @@ def answer_with_graph(session_id: str, question: str) -> str:
             for item in content
         )
 
-    return (
-        str(content).strip()
-        or "No evidence-backed answer was generated."
+    return str(content).strip() or (
+        "No evidence-backed answer was generated."
     )
