@@ -28,16 +28,32 @@ def _make_tools(session_id: str):
     def search_client_transcript(question: str) -> str:
         """Search only this project's uploaded discovery transcript for evidence."""
         hits = index.search(
-            question, source_type="transcript", top_k=5, doc_id=session_id
+            question, source_type="transcript", top_k=3, doc_id=session_id
         )
         if not hits:
             return "No matching evidence was found in this project's transcript."
-        return json.dumps([
-            {"excerpt": hit["text"], "distance": hit.get("distance"),
-             "source": hit.get("metadata", {}).get("filename", "transcript")}
-            for hit in hits
-        ], ensure_ascii=False)
+        
+results = []
+remaining = 3600
 
+for hit in hits:
+    excerpt = str(hit.get("text", ""))[:min(1200, remaining)]
+
+    if excerpt:
+        results.append({
+            "excerpt": excerpt,
+            "distance": hit.get("distance"),
+            "source": hit.get("metadata", {}).get(
+                "filename", "transcript"
+            )
+        })
+
+        remaining -= len(excerpt)
+
+    if remaining <= 0:
+        break
+
+return json.dumps(results, ensure_ascii=False)
     @tool
     def get_saved_client_profile() -> str:
         """Retrieve the structured client profile saved for this project."""
@@ -70,7 +86,7 @@ def _build_graph(session_id: str):
     ))
 
     def call_model(state: MessagesState):
-        messages = state["messages"]
+        messages = state["messages"][-6:]
         if not messages or not isinstance(messages[0], SystemMessage):
             messages = [system_message] + messages
         response = model.invoke(messages)
