@@ -24,8 +24,13 @@ _CHECKPOINTER.setup()
 
 
 def _make_tools(session_id: str):
-    @tool
-    def search_client_transcript(question: str) -> str:
+    
+    @tool(
+    "search_client_transcript",
+    description="Search the uploaded discovery transcript for relevant evidence."
+)
+def search_client_transcript(question: str) -> str:
+    """Search the project's uploaded discovery transcript."""
         # Existing search code
 
         results = []
@@ -50,8 +55,13 @@ def _make_tools(session_id: str):
 
         return json.dumps(results, ensure_ascii=False)
 
-    @tool
-    def get_saved_client_profile() -> str:
+  
+    @tool(
+    "get_saved_client_profile",
+    description="Retrieve the structured client profile saved for this project."
+)
+def get_saved_client_profile() -> str:
+    """Retrieve the saved client profile."""
         # Keep your existing profile code
 
         session = store.get_session(session_id)
