@@ -26,37 +26,34 @@ _CHECKPOINTER.setup()
 def _make_tools(session_id: str):
     @tool
     def search_client_transcript(question: str) -> str:
-        """Search only this project's uploaded discovery transcript for evidence."""
-        hits = index.search(
-            question, source_type="transcript", top_k=3, doc_id=session_id
-        )
-        if not hits:
-            return "No matching evidence was found in this project's transcript."
-        
-results = []
-remaining = 3600
+        # Existing search code
 
-for hit in hits:
-    excerpt = str(hit.get("text", ""))[:min(1200, remaining)]
+        results = []
+        remaining = 3600
 
-    if excerpt:
-        results.append({
-            "excerpt": excerpt,
-            "distance": hit.get("distance"),
-            "source": hit.get("metadata", {}).get(
-                "filename", "transcript"
-            )
-        })
+        for hit in hits:
+            excerpt = str(hit.get("text", ""))[:min(1200, remaining)]
 
-        remaining -= len(excerpt)
+            if excerpt:
+                results.append({
+                    "excerpt": excerpt,
+                    "distance": hit.get("distance"),
+                    "source": hit.get("metadata", {}).get(
+                        "filename", "transcript"
+                    )
+                })
 
-    if remaining <= 0:
-        break
+                remaining -= len(excerpt)
 
-return json.dumps(results, ensure_ascii=False)
+            if remaining <= 0:
+                break
+
+        return json.dumps(results, ensure_ascii=False)
+
     @tool
     def get_saved_client_profile() -> str:
-        """Retrieve the structured client profile saved for this project."""
+        # Keep your existing profile code
+
         session = store.get_session(session_id)
         if not session:
             return "No saved client profile was found for this project."
