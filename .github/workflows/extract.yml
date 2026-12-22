@@ -16,7 +16,7 @@ jobs:
 
       - name: Extract updated project
         run: |
-          ZIP="ProposalPilot_LangGraph_Updated.zip.zip"
+          ZIP="ProposalPilot_LangGraph_Updated.zip"
           test -f "$ZIP" || exit 1
           mkdir extracted
           unzip -q "$ZIP" -d extracted
