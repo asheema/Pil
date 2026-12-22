@@ -16,7 +16,7 @@ jobs:
 
       - name: Extract updated project
         run: |
-          ZIP="ProposalPilot_Groq_LangGraph_Docling_Tavily_DeepEval_RAGAS.zip"
+          ZIP="ProposalPilot_LangGraph_Updated.zip.zip"
           test -f "$ZIP" || exit 1
           mkdir extracted
           unzip -q "$ZIP" -d extracted
